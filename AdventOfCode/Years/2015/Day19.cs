@@ -1,10 +1,12 @@
 ﻿using AdventOfCode;
+using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace AoC2015
 {
     public class Day19
     {
-        public static List<string[]> converters = [];
+        public static RedNosedReplacer[] converter;
 
         public static void Run()
         {
@@ -18,58 +20,54 @@ namespace AoC2015
 
         static int PartOne(string[] input)
         {
-            LoadConverter(input);
-            string molecule = input[input.Length - 1];
-            return GetPossibleMolecules(molecule);
+            string molecule = input[^1];
+            converter = input.InitConverter(molecule);
+            string[] molecules = converter
+                .Where(c => c.Indices.Length > 0)
+                .Select(c => c.Indices.Select(i => molecule.Remove(i, c.Original.Length).Insert(i, c.Replacement)).Conjoin(";"))
+                .Conjoin(";").Split(";").Distinct().ToArray();
+            return molecules.Length;
         }
 
         static int PartTwo(string[] input)
         {
             return 0;
         }
+    }
 
-        static void LoadConverter(string[] input)
+    public static class Day19Helpers
+    {
+        public static RedNosedReplacer[] InitConverter(this string[] arr, string molecule)
         {
-            input = input.Where(line => line.Contains("=>")).ToArray();
-            foreach (string line in input)
-            {
-                string key = line.Extract(@"^\w+");
-                string value = line.Extract(@"\w+$");
-                converters.Add([key, value]);
-            }
+            return arr.Where(s => s.Contains("=>")).Select(s => s.ToReplacer(molecule)).ToArray();
         }
 
-        static int GetPossibleMolecules(string molecule)
+        public static RedNosedReplacer ToReplacer(this string converter, string molecule)
         {
-            List<string> molecules = []; // don't include original molecule in count
-            foreach (string[] converter in converters)
-            {
-                string[] editedMolecules = FindNewMolecules(molecule, converter);
-                foreach (string editedMolecule in editedMolecules)
-                    molecules.Add(editedMolecule);
-            }
-            Console.WriteLine(string.Join(Environment.NewLine + Environment.NewLine + Environment.NewLine, molecules));
-            return molecules.Count();
+            string original = converter.Extract("^\\w+"),
+                replacement = converter.Extract("\\w+$");
+            return new RedNosedReplacer(original, replacement, molecule.IndicesOf(original));
         }
 
-        static string[] FindNewMolecules(string molecule, string[] converter)
+        public static int[] IndicesOf(this string str, string substr)
         {
-            string toReplace = converter[0],
-                rplcmnt = converter[1],
-                newMolecule;
-            string[] parts = molecule.Split(toReplace);
-            List<string> editedMolecules = [];
-            for (int i = 0; i < parts.Length; i++)
-            {
-                newMolecule = "";
-                for (int j = 0; j < parts.Length; j++)
-                {
-                    newMolecule += parts[i];
-                    if (parts[j] != parts[parts.Length - 1]) newMolecule += (i == j ? rplcmnt : toReplace);
-                }
-                editedMolecules.Add(newMolecule);
-            }
-            return editedMolecules.Distinct().ToArray();
+            return Regex.Matches(str, substr).Select(m => m.Index).ToArray();
+        }
+    }
+
+    public struct RedNosedReplacer
+    {
+        public string Original { get; set; }
+
+        public string Replacement { get; set; }
+
+        public int[] Indices { get; set; }
+
+        public RedNosedReplacer(string original, string replacement, int[] indices)
+        {
+            Original = original;
+            Replacement = replacement;
+            Indices = indices;
         }
     }
 }

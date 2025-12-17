@@ -1,12 +1,10 @@
 ﻿using AdventOfCode;
-using System.Runtime.Intrinsics.X86;
-using System.Text.RegularExpressions;
 
 namespace AoC2015
 {
     public class Day16
     {
-        private static readonly List<AuntSue> aunts = [];
+        private static AuntSue[] aunts = [];
 
         public static void Run()
         {
@@ -21,60 +19,63 @@ namespace AoC2015
         static int PartOne(string[] input)
         {
             LoadAunts(input);
-            for (int i = 0; i < aunts.Count; i++)
-            {
+            for (int i = 0; i < aunts.Length; i++)
                 if (CheckAunt(aunts[i])) return i + 1;
-            }
             return 0;
         }
 
         static int PartTwo(string[] input)
         {
-            for (int i = 0; i < aunts.Count; i++)
-            {
+            for (int i = 0; i < aunts.Length; i++)
                 if (CheckAuntRange(aunts[i])) return i + 1;
-            }
             return 0;
         }
 
         static void LoadAunts(string[] input)
         {
-            foreach (string line in input)
-                aunts.Add(new AuntSue(line));
+            aunts = input.Select(s => new AuntSue(s)).ToArray();
         }
 
         static bool CheckAunt(AuntSue sue)
         {
             bool not = false;
-            if (!CheckStaticAttributes(sue)) return not;
-            if (sue.Cats != 7 && sue.Cats != -1) return not;
-            if (sue.Pomeranians != 3 && sue.Pomeranians != -1) return not;
-            if (sue.Goldfish != 5 && sue.Goldfish != -1) return not;
-            if (sue.Trees != 3 && sue.Trees != -1) return not;
-            return true;
-        }
-
-        static bool CheckStaticAttributes(AuntSue sue)
-        {
-            bool not = false;
-            if (sue.Children != 3 && sue.Children != -1) return not;
-            if (sue.Samoyeds != 2 && sue.Samoyeds != -1) return not;
-            if (sue.Akitas != -1) return not;
-            if (sue.Vizslas != -1) return not;
-            if (sue.Cars != 2 && sue.Cars != -1) return not;
-            if (sue.Perfumes != 1 && sue.Perfumes != -1) return not;
+            if (!sue.MatchesStatic()) return not;
+            if (!sue.Cats.MightBe(7)) return not;
+            if (!sue.Pomeranians.MightBe(3)) return not;
+            if (!sue.Goldfish.MightBe(5)) return not;
+            if (!sue.Trees.MightBe(3)) return not;
             return true;
         }
 
         static bool CheckAuntRange(AuntSue sue)
         {
             bool not = false;
-            if (!CheckStaticAttributes(sue)) return not;
+            if (!sue.MatchesStatic()) return not;
             if (sue.Cats <= 7 && sue.Cats != -1) return not;
             if (sue.Pomeranians >= 3 && sue.Pomeranians != -1) return not;
             if (sue.Goldfish >= 5 && sue.Goldfish != -1) return not;
             if (sue.Trees <= 3 && sue.Trees != -1) return not;
             return true;
+        }
+    }
+
+    public static class Day16Helpers
+    {
+        public static bool MatchesStatic(this AuntSue sue)
+        {
+            bool not = false;
+            if (!sue.Children.MightBe(3)) return not;
+            if (!sue.Samoyeds.MightBe(2)) return not;
+            if (!sue.Akitas.MightBe(0)) return not;
+            if (!sue.Vizslas.MightBe(0)) return not;
+            if (!sue.Cars.MightBe(2)) return not;
+            if (!sue.Perfumes.MightBe(1)) return not;
+            return true;
+        }
+
+        public static bool MightBe(this int attr, int i)
+        {
+            return new int[] { i, -1 }.Contains(attr);
         }
     }
 

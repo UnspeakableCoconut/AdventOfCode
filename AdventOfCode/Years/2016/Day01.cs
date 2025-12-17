@@ -4,7 +4,7 @@ namespace AoC2016
 {
     public class Day01
     {
-        public static List<string> locations = [];
+        private static readonly List<string> locations = [];
         private static string[] instructions = [];
         private static int x = 0, y = 0, direction = 0, dist;
 

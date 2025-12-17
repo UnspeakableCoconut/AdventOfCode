@@ -56,6 +56,11 @@ namespace AdventOfCode
             return int.Parse(s);
         }
 
+        public static long ToLong(this string s)
+        {
+            return long.Parse(s);
+        }
+
         public static string Conjoin(this string[] arr, string separator = "")
         {
             return string.Join(separator, arr);
