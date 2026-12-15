@@ -1,5 +1,4 @@
-﻿using AoC2015;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace AdventOfCode
 {
@@ -79,7 +78,7 @@ namespace AdventOfCode
         public static List<List<string>> Permute(this string[] original, List<List<string>> list, int start = 0, int end = -1)
         {
             if (end == -1) end = original.Length - 1;
-            if (start == end) list.Add(new List<string>(original));
+            if (start == end) list.Add([.. original]);
             else
             {
                 for (int i = start; i <= end; i++)
@@ -97,6 +96,17 @@ namespace AdventOfCode
             var temp = a;
             a = b;
             b = temp;
+        }
+
+        public static string Stringify(this object o, string ptrn = "$1")
+        {
+            string? sObj = o == null ? "" : o.ToString();
+            return ptrn.Replace("$1", sObj);
+        }
+
+        public static string? DefaultTo(this object o, string def = "")
+        {
+            return o is null ? def : o.ToString();
         }
     }
 }
